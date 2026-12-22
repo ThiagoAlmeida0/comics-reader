@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minhas HQs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell">
+  <nav id="nav">
+    <div class="brand">Minhas HQs</div>
+    <button data-screen="library">Biblioteca</button>
+    <button data-screen="recent">Lendo recentemente</button>
+    <button data-screen="favorites">Favoritos</button>
+    <button data-screen="sources">Pastas de origem</button>
+    <p>Funciona offline. Tudo é lido direto das pastas do seu computador.</p>
+  </nav>
+  <main>
+    <header>
+      <button id="up" class="icon" aria-label="Voltar">←</button>
+      <h1 id="heading"></h1>
+      <div id="tools">
+        <input id="search" type="search" placeholder="Pesquisar" aria-label="Pesquisar">
+        <select id="filter" aria-label="Filtrar">
+          <option value="all">Filtro: tudo</option><option value="unread">Não lidos</option><option value="reading">Lendo</option><option value="read">Lidos</option><option value="fav">Favoritos</option>
+        </select>
+        <select id="sort" aria-label="Ordenar">
+          <option value="az">Título (A-Z)</option><option value="za">Título (Z-A)</option><option value="new">Adicionados por último</option><option value="progress">Progresso</option>
+        </select>
+      </div>
+    </header>
+    <div id="content"></div>
+  </main>
+</div>
+
+<div id="reader" hidden>
+  <div id="stage" tabindex="0"></div>
+  <div class="bar top">
+    <button id="back" class="icon" aria-label="Voltar">←</button>
+    <div id="title"></div>
+    <button id="favPage">☆ Página</button>
+    <button id="favComic">☆ HQ</button>
+    <div class="seg" id="fit"><button data-v="height">Altura</button><button data-v="width">Largura</button><button data-v="both">Ambos</button></div>
+    <div class="seg" id="layout"><button data-v="one">1 pág.</button><button data-v="two">2 págs.</button><button data-v="scroll">Contínuo</button></div>
+    <button id="manga">Mangá</button>
+    <button id="full" title="Tela cheia (F)">Tela cheia</button>
+  </div>
+  <button class="arrow left" id="left">‹</button>
+  <button class="arrow right" id="right">›</button>
+  <div class="bar bottom">
+    <button id="prevComic">⏮ HQ anterior</button>
+    <span id="pageNum"></span>
+    <input id="slider" type="range" min="1" step="1" aria-label="Página">
+    <span id="total"></span>
+    <button id="nextComic">Próxima HQ ⏭</button>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,2 +1,17 @@
-# comics-reader
-CBR Comic Book Reader
+# comics-reader (Minhas HQs)
+
+Leitor de HQs offline para Windows (CBR e CBZ), feito com Tauri.
+
+## Baixar o instalador
+Aba **Actions** → execução mais recente com o check verde → **Artifacts** → `Minhas-HQs-instalador`.
+Descompacte e execute o `.exe`. O instalador não é assinado: o Windows pode mostrar o aviso do SmartScreen.
+
+## O que faz
+- Biblioteca com pastas e capas, busca, filtro e ordenação
+- Favoritos (HQ e página) e "Lendo recentemente"
+- Encaixe por altura, largura ou ambos; uma página, duas páginas ou contínuo; modo mangá
+- Atalhos: setas e PageUp/PageDown, F (tela cheia), Esc (voltar)
+
+## Desenvolvimento
+`src/` é a interface (sem framework). `src-tauri/` é a parte em Rust.
+`cargo test --manifest-path src-tauri/Cargo.toml` roda os testes; `tauri dev` abre o app.
