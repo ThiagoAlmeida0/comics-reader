@@ -127,6 +127,8 @@ $('#sort').addEventListener('change', () => { prefs.sort = $('#sort').value; sav
 
 /* ---------- Leitor ---------- */
 const stage = $('#stage');
+const ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3, 4];
+let zoom = 1;
 let drawId = 0, preload = [], observer = null, saveTimer = 0, fullscreen = false;
 
 async function openComic(id, page) {
@@ -137,6 +139,8 @@ async function openComic(id, page) {
   flushProgress();
   const p = progress[id];
   const start = page || (p && p.page < p.total ? p.page : 1);
+  // O zoom vale até trocar de HQ.
+  if (reader?.comic.id !== id) zoom = 1;
   reader = { comic, total, page: Math.min(start, total) };
   $('#shell').hidden = true;
   $('#reader').hidden = false;
@@ -206,6 +210,7 @@ function image(n) {
   const img = new Image();
   img.decoding = 'async';
   img.alt = `Página ${n}`;
+  img.draggable = false;
   img.src = pageUrl(reader.comic.id, n);
   return img;
 }
@@ -226,7 +231,8 @@ async function draw() {
   spread.className = `spread${pages.length > 1 ? ' two' : ''}`;
   spread.append(...imgs);
   stage.replaceChildren(spread);
-  stage.scrollTo(prefs.manga ? stage.scrollWidth : 0, 0);
+  applyZoom();
+  toPageStart();
   const last = pages[pages.length - 1];
   preload = [last + 1, last + 2, pages[0] - 1].filter((n) => n >= 1 && n <= reader.total).map(image);
 }
@@ -253,6 +259,7 @@ function drawStrip() {
     }
   }, { root: stage, rootMargin: '100% 0px' });
   [...strip.children].forEach((s) => observer.observe(s));
+  applyZoom();
   strip.children[reader.page - 1].scrollIntoView();
   syncBars();
 }
@@ -269,6 +276,44 @@ stage.addEventListener('scroll', () => {
     if (reader.page !== lo + 1) { reader.page = lo + 1; syncBars(); }
   });
 }, { passive: true });
+
+/** Início da leitura: topo, à esquerda (à direita no modo mangá). */
+function toPageStart() {
+  stage.scrollTo(prefs.manga ? stage.scrollWidth : 0, 0);
+}
+
+/** Mede o tamanho em 100% e multiplica pelo nível de zoom. */
+function applyZoom() {
+  $('#zoomReset').textContent = `${Math.round(zoom * 100)}%`;
+  stage.classList.toggle('zoomed', zoom > 1);
+  const strip = stage.querySelector('.strip');
+  const targets = strip ? [strip] : [...stage.querySelectorAll('.spread img')];
+  for (const el of targets) el.style.cssText = '';
+  if (zoom === 1) return;
+  const widths = targets.map((el) => el.getBoundingClientRect().width);
+  targets.forEach((el, i) => {
+    el.style.width = `${widths[i] * zoom}px`;
+    el.style.height = strip ? '' : 'auto';
+    el.style.maxWidth = el.style.maxHeight = 'none';
+  });
+}
+
+/** Amplia mantendo parado o ponto sob o mouse (ou o centro da tela). */
+function setZoom(value, x = stage.clientWidth / 2, y = stage.clientHeight / 2) {
+  if (value === zoom) return;
+  const content = stage.firstElementChild;
+  if (!content) return;
+  const before = content.getBoundingClientRect();
+  const fx = (x - before.left) / before.width, fy = (y - before.top) / before.height;
+  zoom = value;
+  applyZoom();
+  const after = content.getBoundingClientRect();
+  stage.scrollBy(after.left + fx * after.width - x, after.top + fy * after.height - y);
+}
+function zoomStep(dir, x, y) {
+  const i = ZOOMS.indexOf(zoom);
+  setZoom(ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + dir))], x, y);
+}
 
 function goTo(n) {
   reader.page = Math.max(1, Math.min(reader.total, n));
@@ -296,7 +341,39 @@ function setPref(key, value) {
   draw();
 }
 
-stage.addEventListener('click', () => $('#reader').classList.toggle('menu-off'));
+let drag = null, dragged = false;
+stage.addEventListener('pointerdown', (e) => {
+  dragged = false;
+  if (e.button !== 0 || e.pointerType !== 'mouse') return;
+  drag = { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 6) dragged = true;
+  if (dragged) stage.scrollTo(drag.left - dx, drag.top - dy);
+});
+window.addEventListener('pointerup', () => (drag = null));
+window.addEventListener('pointercancel', () => (drag = null));
+stage.addEventListener('click', (e) => {
+  // Fim de um arrasto ou clique na barra de rolagem não vira página.
+  if (dragged || e.clientX >= stage.clientWidth || e.clientY >= stage.clientHeight) return;
+  const x = e.clientX / stage.clientWidth;
+  if (prefs.layout !== 'scroll' && x < 0.25) step(prefs.manga ? 1 : -1);
+  else if (prefs.layout !== 'scroll' && x > 0.75) step(prefs.manga ? -1 : 1);
+  else $('#reader').classList.toggle('menu-off');
+});
+stage.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  if (Date.now() - (setZoom.last || 0) < 80) return;
+  setZoom.last = Date.now();
+  zoomStep(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY);
+}, { passive: false });
+window.addEventListener('resize', () => reader && applyZoom());
+$('#zoomOut').onclick = () => zoomStep(-1);
+$('#zoomIn').onclick = () => zoomStep(1);
+$('#zoomReset').onclick = () => setZoom(1);
 $('#back').onclick = closeReader;
 $('#left').onclick = () => step(prefs.manga ? 1 : -1);
 $('#right').onclick = () => step(prefs.manga ? -1 : 1);
@@ -312,13 +389,21 @@ $('#slider').oninput = () => ($('#pageNum').textContent = $('#slider').value);
 $('#slider').onchange = () => goTo(Number($('#slider').value));
 
 document.addEventListener('keydown', (e) => {
-  if (!reader || e.target.id === 'slider') return;
+  if (!reader) return;
   const forward = prefs.manga ? 'ArrowLeft' : 'ArrowRight', backward = prefs.manga ? 'ArrowRight' : 'ArrowLeft';
-  if (e.key === 'Escape') fullscreen ? toggleFullscreen() : closeReader();
-  else if (e.key.toLowerCase() === 'f') toggleFullscreen();
-  else if (prefs.layout === 'scroll') return;
-  else if (e.key === forward || e.key === 'PageDown') { e.preventDefault(); step(1); }
-  else if (e.key === backward || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+  const paged = prefs.layout !== 'scroll';
+  let action;
+  if (e.key === 'Escape') action = () => (fullscreen ? toggleFullscreen() : closeReader());
+  else if (e.key.toLowerCase() === 'f') action = toggleFullscreen;
+  else if (e.key === '+' || e.key === '=') action = () => zoomStep(1);
+  else if (e.key === '-') action = () => zoomStep(-1);
+  else if (e.key === '0') action = () => setZoom(1);
+  // Mesmo com zoom, as setas sempre viram a página.
+  else if (paged && (e.key === forward || e.key === 'ArrowDown' || e.key === 'PageDown')) action = () => step(1);
+  else if (paged && (e.key === backward || e.key === 'ArrowUp' || e.key === 'PageUp')) action = () => step(-1);
+  if (!action) return;
+  e.preventDefault(); // também impede a barra de páginas e o zoom do navegador
+  action();
 });
 window.addEventListener('pagehide', flushProgress);
 reload();

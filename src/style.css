@@ -57,6 +57,9 @@ input[type=search], select { height: 40px; padding: 0 12px; border-radius: 8px; 
 .fit-width .strip { width: 100%; }
 .strip div { width: 100%; aspect-ratio: 2 / 3; }
 .strip img { display: block; width: 100%; height: auto; }
+#stage img { -webkit-user-drag: none; user-select: none; }
+.zoomed { cursor: grab; }
+.zoomed .spread { width: max-content; }
 .bar { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(16,17,22,.95); }
 .top { top: 0; }
 .bottom { bottom: 0; }

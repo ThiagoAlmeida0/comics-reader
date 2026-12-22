@@ -10,7 +10,9 @@ Descompacte e execute o `.exe`. O instalador não é assinado: o Windows pode mo
 - Biblioteca com pastas e capas, busca, filtro e ordenação
 - Favoritos (HQ e página) e "Lendo recentemente"
 - Encaixe por altura, largura ou ambos; uma página, duas páginas ou contínuo; modo mangá
-- Atalhos: setas e PageUp/PageDown, F (tela cheia), Esc (voltar)
+- Zoom: botões no menu, Ctrl + rolagem ou teclas + - 0; arraste para mover a página
+- Setas (inclusive cima/baixo) e PageUp/PageDown viram a página, mesmo com zoom; clicar nas bordas também
+- F (tela cheia), Esc (voltar)
 
 ## Desenvolvimento
 `src/` é a interface (sem framework). `src-tauri/` é a parte em Rust.
