@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   windows:
     runs-on: windows-latest
@@ -24,3 +24,18 @@ jobs:
           name: Leitor-de-quadrinhos-instalador
           path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
+      # No main, publica a release da versão do tauri.conf.json (se ainda não existir).
+      - name: Publicar release
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if gh release view "v$ver" >/dev/null 2>&1; then
+            echo "A release v$ver já existe. Aumente a versão no tauri.conf.json para publicar outra."
+          else
+            gh release create "v$ver" src-tauri/target/release/bundle/nsis/*.exe --target "$GITHUB_SHA" \
+              --title "Leitor de quadrinhos $ver" \
+              --notes "Leitor offline de CBR e CBZ para Windows. Baixe o arquivo .exe abaixo e execute. O instalador não é assinado: no aviso do SmartScreen, clique em Mais informações e em Executar assim mesmo."
+          fi

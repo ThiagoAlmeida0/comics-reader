@@ -3,8 +3,10 @@
 Leitor de HQs offline para Windows (CBR e CBZ), feito com Tauri.
 
 ## Baixar o instalador
-Aba **Actions** → execução mais recente com o check verde → **Artifacts** → `Leitor-de-quadrinhos-instalador`.
-Descompacte e execute o `.exe`. O instalador não é assinado: o Windows pode mostrar o aviso do SmartScreen.
+Vá em [Releases](https://github.com/ThiagoAlmeida0/comics-reader/releases/latest) e baixe o `.exe`.
+O instalador não é assinado: o Windows pode mostrar o aviso do SmartScreen.
+
+Para publicar uma versão nova, aumente `version` em `src-tauri/tauri.conf.json` e envie para o `main`.
 
 ## O que faz
 - Biblioteca com pastas e capas, busca, filtro e ordenação
