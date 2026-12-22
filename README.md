@@ -1,9 +1,9 @@
-# comics-reader (Minhas HQs)
+# comics-reader (Leitor de quadrinhos)
 
 Leitor de HQs offline para Windows (CBR e CBZ), feito com Tauri.
 
 ## Baixar o instalador
-Aba **Actions** → execução mais recente com o check verde → **Artifacts** → `Minhas-HQs-instalador`.
+Aba **Actions** → execução mais recente com o check verde → **Artifacts** → `Leitor-de-quadrinhos-instalador`.
 Descompacte e execute o `.exe`. O instalador não é assinado: o Windows pode mostrar o aviso do SmartScreen.
 
 ## O que faz

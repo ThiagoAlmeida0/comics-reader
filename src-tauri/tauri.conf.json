@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Minhas HQs",
+  "productName": "Leitor de quadrinhos",
   "version": "0.1.0",
   "identifier": "br.thiago.comicsreader",
   "build": { "frontendDist": "../src" },
   "app": {
     "withGlobalTauri": true,
-    "windows": [{ "title": "Minhas HQs", "width": 1280, "height": 800, "minWidth": 900, "minHeight": 600 }],
+    "windows": [{ "title": "Leitor de quadrinhos", "width": 1280, "height": 800, "minWidth": 900, "minHeight": 600 }],
     "security": { "csp": "default-src 'self'; img-src 'self' hq: http://hq.localhost; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost" }
   },
   "bundle": {
